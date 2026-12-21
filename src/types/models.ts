@@ -1,0 +1,54 @@
+import type { ObjectId } from "mongodb";
+import type { BLOOD_GROUPS, DONATION_STATUSES, USER_ROLES, USER_STATUSES } from "../constants";
+
+export type BloodGroup = (typeof BLOOD_GROUPS)[number];
+export type Role = (typeof USER_ROLES)[number];
+export type UserStatus = (typeof USER_STATUSES)[number];
+export type DonationStatus = (typeof DONATION_STATUSES)[number];
+
+// `user` collection, written by BetterAuth on the client
+export interface User {
+  _id: ObjectId;
+  name: string;
+  email: string;
+  image?: string;
+  emailVerified: boolean;
+  role: Role;
+  status: UserStatus;
+  bloodGroup: BloodGroup;
+  district: string;
+  upazila: string;
+  lastDonationDate?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface DonationRequest {
+  _id: ObjectId;
+  requesterId: string;
+  requesterName: string;
+  requesterEmail: string;
+  recipientName: string;
+  recipientDistrict: string;
+  recipientUpazila: string;
+  hospitalName: string;
+  fullAddress: string;
+  bloodGroup: BloodGroup;
+  donationDate: string; // YYYY-MM-DD
+  donationTime: string; // HH:mm
+  requestMessage: string;
+  status: DonationStatus;
+  donor: { id: string; name: string; email: string } | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Funding {
+  _id: ObjectId;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  amount: number;
+  transactionId: string;
+  createdAt: Date;
+}
