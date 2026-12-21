@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { normalizeUrl } from "../utils/url";
 
 // Read once at startup. A missing required variable fails fast with a clear message.
 const required = (key: string): string => {
@@ -12,7 +13,7 @@ const required = (key: string): string => {
 const toList = (value = "") =>
   value
     .split(",")
-    .map((item) => item.trim().replace(/\/+$/, ""))
+    .map(normalizeUrl)
     .filter(Boolean);
 
 export const env = {
