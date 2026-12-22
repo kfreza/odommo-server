@@ -17,7 +17,7 @@ const toList = (value = "") =>
     .filter(Boolean);
 
 export const env = {
-  port: Number(process.env.PORT) || 5000,
+  port: Number(process.env.PORT) || 5050,
   isVercel: Boolean(process.env.VERCEL),
   isProduction: process.env.NODE_ENV === "production",
   mongoUri: required("MONGODB_URI"),
