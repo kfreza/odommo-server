@@ -46,6 +46,8 @@ export const createCheckout = async (user: AuthUser, amount: number, origin: str
     // Stripe replaces {CHECKOUT_SESSION_ID} with the real id
     success_url: `${returnUrl}?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${returnUrl}?canceled=1`,
+    // The Stripe account belongs to more than one project, so its own name would confuse people here
+    branding_settings: { display_name: "Odommo", button_color: "#b91c1c" },
     metadata: { project: PROJECT, userId: user.id },
     payment_intent_data: { description: "Odommo funding", metadata: { project: PROJECT, userId: user.id } },
   });
