@@ -24,6 +24,7 @@ export const env = {
   dbName: process.env.DB_NAME || "odommo",
   // Shared with the client, which signs the API token in /api/token
   jwtSecret: required("JWT_SECRET"),
+  stripeSecretKey: required("STRIPE_SECRET_KEY"),
   // Allowed browser origins, comma separated, no trailing slash
   clientUrls: toList(process.env.CLIENT_URL || "http://localhost:3000"),
 } as const;

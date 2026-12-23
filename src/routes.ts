@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { donationRequestRoutes } from "./modules/donation-request/donation-request.routes";
+import { fundingRoutes } from "./modules/funding/funding.routes";
 import { healthRoutes } from "./modules/health/health.routes";
 import { searchRoutes } from "./modules/search/search.routes";
 import { statsRoutes } from "./modules/stats/stats.routes";
@@ -13,6 +14,7 @@ const moduleRoutes: { path: string; router: Router }[] = [
   { path: "/health", router: healthRoutes },
   { path: "/users", router: userRoutes },
   { path: "/donation-requests", router: donationRequestRoutes },
+  { path: "/fundings", router: fundingRoutes },
   { path: "/stats", router: statsRoutes },
   { path: "/search", router: searchRoutes },
   { path: "/volunteer-requests", router: volunteerRequestRoutes },
