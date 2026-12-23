@@ -1,3 +1,5 @@
+// Vercel compiles only the files it reaches from here, so the req.user types must be named
+/// <reference path="./types/express.d.ts" />
 import express from "express";
 import cors from "cors";
 import { corsOptions } from "./config/cors";
@@ -22,3 +24,6 @@ app.use("/api", routes);
 // Keep last
 app.use(notFoundHandler);
 app.use(errorHandler);
+
+// Vercel picks this file as the entry and needs a default export; locally index.ts starts the server
+export default app;
