@@ -49,6 +49,10 @@ const findPage = async (filter: Filter<DonationRequest>, query: DonationRequestL
 export const getMyDonationRequests = (requesterEmail: string, query: DonationRequestListQuery) =>
   findPage({ requesterEmail, ...(query.status && { status: query.status }) }, query);
 
+// Every user's requests, for admins and volunteers
+export const getAllDonationRequests = (query: DonationRequestListQuery) =>
+  findPage(query.status ? { status: query.status } : {}, query);
+
 const findRequest = async (id: string) => {
   const request = await (await donationRequestsCollection()).findOne({ _id: new ObjectId(id) });
   if (!request) throw new AppError(404, "Donation request not found");

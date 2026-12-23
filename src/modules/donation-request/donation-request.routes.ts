@@ -1,10 +1,11 @@
 import { Router } from "express";
-import { verifyActive, verifyToken } from "../../middlewares/auth.middleware";
+import { verifyActive, verifyStaff, verifyToken } from "../../middlewares/auth.middleware";
 import { validate } from "../../middlewares/validate.middleware";
 import { idParamsSchema } from "../../utils/common-schemas";
 import {
   createRequest,
   deleteRequest,
+  getAllRequests,
   getMyRequests,
   getRequest,
   updateRequest,
@@ -25,6 +26,13 @@ donationRequestRoutes.post(
   verifyActive,
   validate({ body: createDonationRequestSchema }),
   createRequest,
+);
+donationRequestRoutes.get(
+  "/",
+  verifyToken,
+  verifyStaff,
+  validate({ query: donationRequestListQuerySchema }),
+  getAllRequests,
 );
 donationRequestRoutes.get("/my", verifyToken, validate({ query: donationRequestListQuerySchema }), getMyRequests);
 

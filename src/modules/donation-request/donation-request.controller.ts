@@ -5,6 +5,7 @@ import { sendResponse } from "../../utils/send-response";
 import {
   createDonationRequest,
   deleteDonationRequest,
+  getAllDonationRequests,
   getDonationRequest,
   getMyDonationRequests,
   updateDonationRequest,
@@ -25,6 +26,12 @@ export const getMyRequests: RequestHandler = async (req, res) => {
   const query = getValidatedQuery<DonationRequestListQuery>(req);
   const { data, meta } = await getMyDonationRequests(getAuthUser(req).email, query);
   sendResponse(res, { message: "Your donation requests loaded", data, meta });
+};
+
+// GET /api/donation-requests
+export const getAllRequests: RequestHandler = async (req, res) => {
+  const { data, meta } = await getAllDonationRequests(getValidatedQuery<DonationRequestListQuery>(req));
+  sendResponse(res, { message: "Donation requests loaded", data, meta });
 };
 
 // GET /api/donation-requests/:id
