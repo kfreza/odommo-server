@@ -1,9 +1,11 @@
 import { ObjectId, type Filter } from "mongodb";
-import { donationRequestsCollection } from "../../config/db";
+import { donationRequestsCollection, usersCollection } from "../../config/db";
+import { URGENCY_LEVELS } from "../../constants";
 import type { AuthUser } from "../../types/auth";
 import type { DonationRequest } from "../../types/models";
 import { buildMeta, getPagination } from "../../utils/pagination";
 import { AppError } from "../../utils/app-error";
+import { getBdToday } from "../../utils/eligibility";
 import {
   isPast,
   PAST_DATE_MESSAGE,
@@ -14,7 +16,11 @@ import {
 } from "./donation-request.validation";
 
 // The shape sent to the client: `id` instead of `_id`
-const toDonationRequest = ({ _id, ...request }: DonationRequest) => ({ id: _id.toString(), ...request });
+const toDonationRequest = ({ _id, urgency = "normal", ...request }: DonationRequest) => ({
+  id: _id.toString(),
+  ...request,
+  urgency,
+});
 
 // The requester always comes from the token, never from the request body
 export const createDonationRequest = async (requester: AuthUser, input: DonationRequestInput) => {
@@ -64,11 +70,28 @@ const toPublicRequest = (request: ReturnType<typeof toDonationRequest>) => ({
   bloodGroup: request.bloodGroup,
   donationDate: request.donationDate,
   donationTime: request.donationTime,
+  urgency: request.urgency,
 });
 
+// Critical first, then urgent, then normal; newest first within each level
 export const getPendingRequests = async (query: PendingListQuery) => {
-  const { data, meta } = await findPage({ status: "pending" }, query);
-  return { data: data.map(toPublicRequest), meta };
+  const collection = await donationRequestsCollection();
+  const { skip, limit } = getPagination(query);
+  const filter: Filter<DonationRequest> = { status: "pending" };
+
+  const [requests, total] = await Promise.all([
+    collection
+      .aggregate<DonationRequest>([
+        { $match: filter },
+        { $addFields: { urgencyRank: { $indexOfArray: [URGENCY_LEVELS, { $ifNull: ["$urgency", "normal"] }] } } },
+        { $sort: { urgencyRank: -1, createdAt: -1, _id: -1 } },
+        { $skip: skip },
+        { $limit: limit },
+      ])
+      .toArray(),
+    collection.countDocuments(filter),
+  ]);
+  return { data: requests.map((request) => toPublicRequest(toDonationRequest(request))), meta: buildMeta(query, total) };
 };
 
 const findRequest = async (id: string) => {
@@ -113,6 +136,21 @@ export const deleteDonationRequest = async (user: AuthUser, id: string) => {
   await (await donationRequestsCollection()).deleteOne({ _id: request._id });
 };
 
+// Remembers when the donor gave blood, so the site can show when they can donate again.
+// A request can be marked as done before its planned date; then today counts.
+const saveLastDonation = async ({ donor, donationDate }: DonationRequest) => {
+  if (!donor || !ObjectId.isValid(donor.id)) return;
+  const today = getBdToday();
+  const donatedOn = donationDate < today ? donationDate : today;
+  await (
+    await usersCollection()
+  ).updateOne(
+    // Never replaces a newer date
+    { _id: new ObjectId(donor.id), $or: [{ lastDonationDate: null }, { lastDonationDate: { $lt: donatedOn } }] },
+    { $set: { lastDonationDate: donatedOn, updatedAt: new Date() } },
+  );
+};
+
 // Only inprogress → done or canceled. Volunteers may do this for any request.
 export const updateDonationStatus = async (user: AuthUser, id: string, { status }: UpdateStatusInput) => {
   const request = await findRequest(id);
@@ -126,6 +164,7 @@ export const updateDonationStatus = async (user: AuthUser, id: string, { status 
     { returnDocument: "after" },
   );
   if (!updated) throw new AppError(409, "Only a request in progress can be marked as done or canceled");
+  if (status === "done") await saveLastDonation(updated);
   return toDonationRequest(updated);
 };
 

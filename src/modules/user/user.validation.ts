@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BLOOD_GROUPS, USER_ROLES, USER_STATUSES } from "../../constants";
 import { paginationQuerySchema } from "../../utils/common-schemas";
+import { getBdToday } from "../../utils/eligibility";
 
 // Fields a user may change on their own profile.
 // email, role and status are left out on purpose: zod drops unknown keys, so sending them changes nothing.
@@ -11,6 +12,11 @@ export const updateProfileSchema = z
     bloodGroup: z.enum(BLOOD_GROUPS, "Invalid blood group"),
     district: z.string().trim().min(1, "District is required").max(60, "District is too long"),
     upazila: z.string().trim().min(1, "Upazila is required").max(60, "Upazila is too long"),
+    // null clears it (never donated)
+    lastDonationDate: z.iso
+      .date("Last donation date must look like 2026-12-31")
+      .refine((date) => date <= getBdToday(), "Last donation date cannot be in the future")
+      .nullable(),
   })
   .partial()
   .refine((values) => Object.keys(values).length > 0, "Nothing to update")

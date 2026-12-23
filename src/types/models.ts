@@ -2,6 +2,7 @@ import type { ObjectId } from "mongodb";
 import type {
   BLOOD_GROUPS,
   DONATION_STATUSES,
+  URGENCY_LEVELS,
   USER_ROLES,
   USER_STATUSES,
   VOLUNTEER_AVAILABILITY,
@@ -12,6 +13,7 @@ export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 export type Role = (typeof USER_ROLES)[number];
 export type UserStatus = (typeof USER_STATUSES)[number];
 export type DonationStatus = (typeof DONATION_STATUSES)[number];
+export type UrgencyLevel = (typeof URGENCY_LEVELS)[number];
 export type VolunteerRequestStatus = (typeof VOLUNTEER_REQUEST_STATUSES)[number];
 export type VolunteerAvailability = (typeof VOLUNTEER_AVAILABILITY)[number];
 
@@ -27,7 +29,7 @@ export interface User {
   bloodGroup: BloodGroup;
   district: string;
   upazila: string;
-  lastDonationDate?: Date;
+  lastDonationDate?: string | null; // YYYY-MM-DD
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,6 +48,7 @@ export interface DonationRequest {
   donationDate: string; // YYYY-MM-DD
   donationTime: string; // HH:mm
   requestMessage: string;
+  urgency?: UrgencyLevel; // missing on requests made before this field existed: treated as "normal"
   status: DonationStatus;
   donor: { id: string; name: string; email: string } | null;
   createdAt: Date;

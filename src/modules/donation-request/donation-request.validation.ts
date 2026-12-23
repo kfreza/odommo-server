@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BLOOD_GROUPS, DONATION_STATUSES } from "../../constants";
+import { BLOOD_GROUPS, DONATION_STATUSES, URGENCY_LEVELS } from "../../constants";
 import { paginationQuerySchema } from "../../utils/common-schemas";
 
 const requiredText = (label: string, min: number, max: number) =>
@@ -24,6 +24,7 @@ const donationRequestSchema = z.object({
   donationDate: z.iso.date("Donation date must look like 2026-12-31"),
   donationTime: z.iso.time({ precision: -1, error: "Donation time must look like 16:30" }), // -1 = no seconds
   requestMessage: requiredText("Request message", 10, 1000),
+  urgency: z.enum(URGENCY_LEVELS, "Invalid urgency").default("normal"),
 });
 
 export const PAST_DATE_MESSAGE = "Donation date and time must be in the future";

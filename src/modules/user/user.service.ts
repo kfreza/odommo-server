@@ -2,6 +2,7 @@ import { ObjectId, type Filter, type WithId } from "mongodb";
 import { usersCollection } from "../../config/db";
 import type { User } from "../../types/models";
 import { AppError } from "../../utils/app-error";
+import { getNextDonationDate } from "../../utils/eligibility";
 import { buildMeta, getPagination } from "../../utils/pagination";
 import type {
   UpdateProfileInput,
@@ -21,6 +22,8 @@ const toProfile = (user: WithId<User>) => ({
   bloodGroup: user.bloodGroup,
   district: user.district,
   upazila: user.upazila,
+  lastDonationDate: user.lastDonationDate ?? null,
+  nextDonationDate: getNextDonationDate(user.lastDonationDate), // null: can donate now
   createdAt: user.createdAt,
 });
 

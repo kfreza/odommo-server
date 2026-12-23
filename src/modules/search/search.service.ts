@@ -1,6 +1,7 @@
 import type { Filter } from "mongodb";
 import { usersCollection } from "../../config/db";
 import type { User } from "../../types/models";
+import { getEligibilityCutoff, getNextDonationDate } from "../../utils/eligibility";
 import { buildMeta, getPagination } from "../../utils/pagination";
 import type { DonorSearchQuery } from "./search.validation";
 
@@ -15,6 +16,10 @@ export const searchDonors = async (query: DonorSearchQuery, isLoggedIn: boolean)
     bloodGroup: query.bloodGroup,
     district: query.district,
     ...(query.upazila && { upazila: query.upazila }),
+    // null also matches donors who never filled it in
+    ...(query.eligible === "true" && {
+      $or: [{ lastDonationDate: null }, { lastDonationDate: { $lte: getEligibilityCutoff() } }],
+    }),
   };
 
   const [donors, total] = await Promise.all([
@@ -30,6 +35,7 @@ export const searchDonors = async (query: DonorSearchQuery, isLoggedIn: boolean)
     bloodGroup: donor.bloodGroup,
     district: donor.district,
     upazila: donor.upazila,
+    nextDonationDate: getNextDonationDate(donor.lastDonationDate), // null: can donate now
     ...(isLoggedIn && { email: donor.email }),
   }));
   return { data, meta: buildMeta(query, total) };

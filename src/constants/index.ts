@@ -6,6 +6,9 @@ export const USER_STATUSES = ["active", "blocked"] as const;
 
 export const DONATION_STATUSES = ["pending", "inprogress", "done", "canceled"] as const;
 
+// From least to most urgent: the public list sorts by this order
+export const URGENCY_LEVELS = ["normal", "urgent", "critical"] as const;
+
 export const VOLUNTEER_REQUEST_STATUSES = ["pending", "approved", "rejected"] as const;
 
 export const VOLUNTEER_AVAILABILITY = ["weekdays", "weekends", "evenings", "anytime"] as const;
