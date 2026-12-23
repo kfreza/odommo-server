@@ -43,6 +43,12 @@ export const verifyToken: RequestHandler = async (req, _res, next) => {
   next();
 };
 
+// For public routes that show more to logged-in users: no token is fine, a bad token is still a 401
+export const optionalToken: RequestHandler = (req, res, next) => {
+  if (!req.headers.authorization) return next();
+  return verifyToken(req, res, next);
+};
+
 // 403 when the logged-in user's role is not in the list. Use after verifyToken.
 export const requireRole =
   (...roles: Role[]): RequestHandler =>
