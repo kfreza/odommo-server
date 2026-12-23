@@ -4,6 +4,7 @@ import { healthRoutes } from "./modules/health/health.routes";
 import { searchRoutes } from "./modules/search/search.routes";
 import { statsRoutes } from "./modules/stats/stats.routes";
 import { userRoutes } from "./modules/user/user.routes";
+import { volunteerRequestRoutes } from "./modules/volunteer-request/volunteer-request.routes";
 
 // Every module router is mounted here, under /api
 export const routes = Router();
@@ -14,6 +15,7 @@ const moduleRoutes: { path: string; router: Router }[] = [
   { path: "/donation-requests", router: donationRequestRoutes },
   { path: "/stats", router: statsRoutes },
   { path: "/search", router: searchRoutes },
+  { path: "/volunteer-requests", router: volunteerRequestRoutes },
 ];
 
 moduleRoutes.forEach(({ path, router }) => routes.use(path, router));

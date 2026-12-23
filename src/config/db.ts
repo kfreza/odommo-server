@@ -2,7 +2,7 @@ import dns from "node:dns";
 import { Db, MongoClient } from "mongodb";
 import { env } from "./env";
 import { COLLECTIONS } from "../constants";
-import type { DonationRequest, Funding, User } from "../types/models";
+import type { DonationRequest, Funding, User, VolunteerRequest } from "../types/models";
 
 // Some local networks fail Atlas SRV lookups; use public DNS locally only
 if (!env.isVercel) {
@@ -23,6 +23,11 @@ const ensureIndexes = async (db: Db) => {
     ]),
     db.collection(COLLECTIONS.users).createIndexes([{ key: { bloodGroup: 1, district: 1, upazila: 1 } }]),
     db.collection(COLLECTIONS.fundings).createIndexes([{ key: { transactionId: 1 }, unique: true }]),
+    db.collection(COLLECTIONS.volunteerRequests).createIndexes([
+      { key: { status: 1, createdAt: -1 } },
+      // At most one pending application per user
+      { key: { userId: 1 }, unique: true, partialFilterExpression: { status: "pending" } },
+    ]),
   ]);
 };
 
@@ -54,3 +59,6 @@ export const donationRequestsCollection = async () =>
   (await connectDb()).collection<DonationRequest>(COLLECTIONS.donationRequests);
 
 export const fundingsCollection = async () => (await connectDb()).collection<Funding>(COLLECTIONS.fundings);
+
+export const volunteerRequestsCollection = async () =>
+  (await connectDb()).collection<VolunteerRequest>(COLLECTIONS.volunteerRequests);
