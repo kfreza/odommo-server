@@ -25,6 +25,9 @@ export const env = {
   // Shared with the client, which signs the API token in /api/token
   jwtSecret: required("JWT_SECRET"),
   stripeSecretKey: required("STRIPE_SECRET_KEY"),
+  // Optional: without a key only the chat assistant is off
+  aiApiKey: process.env.AI_API_KEY || "",
+  aiModel: process.env.AI_MODEL || "gemini-3.5-flash-lite",
   // Allowed browser origins, comma separated, no trailing slash
   clientUrls: toList(process.env.CLIENT_URL || "http://localhost:3000"),
 } as const;
