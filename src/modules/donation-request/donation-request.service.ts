@@ -3,13 +3,20 @@ import { donationRequestsCollection } from "../../config/db";
 import type { AuthUser } from "../../types/auth";
 import type { DonationRequest } from "../../types/models";
 import { buildMeta, getPagination } from "../../utils/pagination";
-import type { CreateDonationRequestInput, DonationRequestListQuery } from "./donation-request.validation";
+import { AppError } from "../../utils/app-error";
+import {
+  isPast,
+  PAST_DATE_MESSAGE,
+  type DonationRequestInput,
+  type DonationRequestListQuery,
+  type UpdateStatusInput,
+} from "./donation-request.validation";
 
 // The shape sent to the client: `id` instead of `_id`
 const toDonationRequest = ({ _id, ...request }: DonationRequest) => ({ id: _id.toString(), ...request });
 
 // The requester always comes from the token, never from the request body
-export const createDonationRequest = async (requester: AuthUser, input: CreateDonationRequestInput) => {
+export const createDonationRequest = async (requester: AuthUser, input: DonationRequestInput) => {
   const now = new Date();
   const request: DonationRequest = {
     _id: new ObjectId(),
@@ -41,3 +48,61 @@ const findPage = async (filter: Filter<DonationRequest>, query: DonationRequestL
 
 export const getMyDonationRequests = (requesterEmail: string, query: DonationRequestListQuery) =>
   findPage({ requesterEmail, ...(query.status && { status: query.status }) }, query);
+
+const findRequest = async (id: string) => {
+  const request = await (await donationRequestsCollection()).findOne({ _id: new ObjectId(id) });
+  if (!request) throw new AppError(404, "Donation request not found");
+  return request;
+};
+
+// Owners manage their own requests, admins manage all of them
+const canManage = (user: AuthUser, request: DonationRequest) =>
+  user.role === "admin" || request.requesterId === user.id;
+
+const FORBIDDEN_MESSAGE = "Forbidden: this is not your donation request";
+
+export const getDonationRequest = async (id: string) => toDonationRequest(await findRequest(id));
+
+export const updateDonationRequest = async (user: AuthUser, id: string, input: DonationRequestInput) => {
+  const request = await findRequest(id);
+  if (!canManage(user, request)) throw new AppError(403, FORBIDDEN_MESSAGE);
+
+  const isDateChanged =
+    input.donationDate !== request.donationDate || input.donationTime !== request.donationTime;
+  if (isDateChanged && isPast(input.donationDate, input.donationTime)) {
+    throw new AppError(400, PAST_DATE_MESSAGE);
+  }
+
+  // The status is part of the filter, so a request that was closed a moment ago is not changed
+  const updated = await (
+    await donationRequestsCollection()
+  ).findOneAndUpdate(
+    { _id: request._id, status: { $in: ["pending", "inprogress"] } },
+    { $set: { ...input, updatedAt: new Date() } },
+    { returnDocument: "after" },
+  );
+  if (!updated) throw new AppError(409, "A done or canceled request cannot be edited");
+  return toDonationRequest(updated);
+};
+
+export const deleteDonationRequest = async (user: AuthUser, id: string) => {
+  const request = await findRequest(id);
+  if (!canManage(user, request)) throw new AppError(403, FORBIDDEN_MESSAGE);
+  await (await donationRequestsCollection()).deleteOne({ _id: request._id });
+};
+
+// Only inprogress → done or canceled. Volunteers may do this for any request.
+export const updateDonationStatus = async (user: AuthUser, id: string, { status }: UpdateStatusInput) => {
+  const request = await findRequest(id);
+  if (user.role !== "volunteer" && !canManage(user, request)) throw new AppError(403, FORBIDDEN_MESSAGE);
+
+  const updated = await (
+    await donationRequestsCollection()
+  ).findOneAndUpdate(
+    { _id: request._id, status: "inprogress" },
+    { $set: { status, updatedAt: new Date() } },
+    { returnDocument: "after" },
+  );
+  if (!updated) throw new AppError(409, "Only a request in progress can be marked as done or canceled");
+  return toDonationRequest(updated);
+};
