@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { BLOOD_GROUPS } from "../../constants";
+import { BLOOD_GROUPS, USER_ROLES, USER_STATUSES } from "../../constants";
+import { paginationQuerySchema } from "../../utils/common-schemas";
 
 // Fields a user may change on their own profile.
 // email, role and status are left out on purpose: zod drops unknown keys, so sending them changes nothing.
@@ -20,3 +21,24 @@ export const updateProfileSchema = z
   });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+
+/* ---------- admin ---------- */
+
+// ?status=blocked&page=1&limit=10
+export const userListQuerySchema = paginationQuerySchema.extend({
+  status: z.enum(USER_STATUSES, "Invalid status").optional(),
+});
+
+export type UserListQuery = z.infer<typeof userListQuerySchema>;
+
+export const updateUserStatusSchema = z.object({
+  status: z.enum(USER_STATUSES, "Status must be active or blocked"),
+});
+
+export type UpdateUserStatusInput = z.infer<typeof updateUserStatusSchema>;
+
+export const updateUserRoleSchema = z.object({
+  role: z.enum(USER_ROLES, "Role must be donor, volunteer or admin"),
+});
+
+export type UpdateUserRoleInput = z.infer<typeof updateUserRoleSchema>;
