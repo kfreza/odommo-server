@@ -5,13 +5,20 @@ import { sendResponse } from "../../utils/send-response";
 import {
   createDonationRequest,
   deleteDonationRequest,
+  donateToRequest,
   getAllDonationRequests,
   getDonationRequest,
   getMyDonationRequests,
+  getPendingRequests,
   updateDonationRequest,
   updateDonationStatus,
 } from "./donation-request.service";
-import type { DonationRequestInput, DonationRequestListQuery, UpdateStatusInput } from "./donation-request.validation";
+import type {
+  DonationRequestInput,
+  DonationRequestListQuery,
+  PendingListQuery,
+  UpdateStatusInput,
+} from "./donation-request.validation";
 
 type IdParams = { id: string };
 
@@ -56,4 +63,16 @@ export const deleteRequest: RequestHandler<IdParams> = async (req, res) => {
 export const updateStatus: RequestHandler<IdParams> = async (req, res) => {
   const data = await updateDonationStatus(getAuthUser(req), req.params.id, req.body as UpdateStatusInput);
   sendResponse(res, { message: `Donation request marked as ${data.status}`, data });
+};
+
+// GET /api/donation-requests/pending
+export const getPending: RequestHandler = async (req, res) => {
+  const { data, meta } = await getPendingRequests(getValidatedQuery<PendingListQuery>(req));
+  sendResponse(res, { message: "Pending donation requests loaded", data, meta });
+};
+
+// PATCH /api/donation-requests/:id/donate
+export const donate: RequestHandler<IdParams> = async (req, res) => {
+  const data = await donateToRequest(getAuthUser(req), req.params.id);
+  sendResponse(res, { message: "Thank you! You are now the donor for this request", data });
 };

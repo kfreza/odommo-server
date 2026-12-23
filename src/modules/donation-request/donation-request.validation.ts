@@ -51,3 +51,6 @@ export const donationRequestListQuerySchema = paginationQuerySchema.extend({
 });
 
 export type DonationRequestListQuery = z.infer<typeof donationRequestListQuerySchema>;
+
+// The public list has no status filter: it only ever shows pending requests
+export type PendingListQuery = z.infer<typeof paginationQuerySchema>;

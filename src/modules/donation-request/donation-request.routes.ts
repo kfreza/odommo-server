@@ -1,12 +1,14 @@
 import { Router } from "express";
 import { verifyActive, verifyStaff, verifyToken } from "../../middlewares/auth.middleware";
 import { validate } from "../../middlewares/validate.middleware";
-import { idParamsSchema } from "../../utils/common-schemas";
+import { idParamsSchema, paginationQuerySchema } from "../../utils/common-schemas";
 import {
   createRequest,
   deleteRequest,
+  donate,
   getAllRequests,
   getMyRequests,
+  getPending,
   getRequest,
   updateRequest,
   updateStatus,
@@ -36,7 +38,10 @@ donationRequestRoutes.get(
 );
 donationRequestRoutes.get("/my", verifyToken, validate({ query: donationRequestListQuerySchema }), getMyRequests);
 
-// Keep /:id routes last, so "/my" is not read as an id
+// Public: no login needed
+donationRequestRoutes.get("/pending", validate({ query: paginationQuerySchema }), getPending);
+
+// Keep /:id routes last, so "/my" and "/pending" are not read as ids
 donationRequestRoutes
   .route("/:id")
   .all(verifyToken, validate({ params: idParamsSchema }))
@@ -49,3 +54,4 @@ donationRequestRoutes.patch(
   validate({ params: idParamsSchema, body: updateStatusSchema }),
   updateStatus,
 );
+donationRequestRoutes.patch("/:id/donate", verifyToken, validate({ params: idParamsSchema }), donate);

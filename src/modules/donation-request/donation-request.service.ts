@@ -9,6 +9,7 @@ import {
   PAST_DATE_MESSAGE,
   type DonationRequestInput,
   type DonationRequestListQuery,
+  type PendingListQuery,
   type UpdateStatusInput,
 } from "./donation-request.validation";
 
@@ -52,6 +53,23 @@ export const getMyDonationRequests = (requesterEmail: string, query: DonationReq
 // Every user's requests, for admins and volunteers
 export const getAllDonationRequests = (query: DonationRequestListQuery) =>
   findPage(query.status ? { status: query.status } : {}, query);
+
+// Anyone can open this list without logging in, so it leaves out the names, emails and address
+// that the details page shows to logged-in users
+const toPublicRequest = (request: ReturnType<typeof toDonationRequest>) => ({
+  id: request.id,
+  recipientName: request.recipientName,
+  recipientDistrict: request.recipientDistrict,
+  recipientUpazila: request.recipientUpazila,
+  bloodGroup: request.bloodGroup,
+  donationDate: request.donationDate,
+  donationTime: request.donationTime,
+});
+
+export const getPendingRequests = async (query: PendingListQuery) => {
+  const { data, meta } = await findPage({ status: "pending" }, query);
+  return { data: data.map(toPublicRequest), meta };
+};
 
 const findRequest = async (id: string) => {
   const request = await (await donationRequestsCollection()).findOne({ _id: new ObjectId(id) });
@@ -108,5 +126,28 @@ export const updateDonationStatus = async (user: AuthUser, id: string, { status 
     { returnDocument: "after" },
   );
   if (!updated) throw new AppError(409, "Only a request in progress can be marked as done or canceled");
+  return toDonationRequest(updated);
+};
+
+// pending → inprogress, with the logged-in user as the donor
+export const donateToRequest = async (user: AuthUser, id: string) => {
+  const request = await findRequest(id);
+  if (request.requesterId === user.id) throw new AppError(400, "You cannot donate to your own request");
+
+  // The status is part of the filter, so when two people confirm at once only the first becomes the donor
+  const updated = await (
+    await donationRequestsCollection()
+  ).findOneAndUpdate(
+    { _id: request._id, status: "pending" },
+    {
+      $set: {
+        status: "inprogress",
+        donor: { id: user.id, name: user.name, email: user.email },
+        updatedAt: new Date(),
+      },
+    },
+    { returnDocument: "after" },
+  );
+  if (!updated) throw new AppError(409, "This request already has a donor or is closed");
   return toDonationRequest(updated);
 };
