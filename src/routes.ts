@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { donationRequestRoutes } from "./modules/donation-request/donation-request.routes";
 import { healthRoutes } from "./modules/health/health.routes";
+import { statsRoutes } from "./modules/stats/stats.routes";
 import { userRoutes } from "./modules/user/user.routes";
 
 // Every module router is mounted here, under /api
@@ -10,6 +11,7 @@ const moduleRoutes: { path: string; router: Router }[] = [
   { path: "/health", router: healthRoutes },
   { path: "/users", router: userRoutes },
   { path: "/donation-requests", router: donationRequestRoutes },
+  { path: "/stats", router: statsRoutes },
 ];
 
 moduleRoutes.forEach(({ path, router }) => routes.use(path, router));
