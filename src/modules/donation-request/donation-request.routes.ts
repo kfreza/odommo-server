@@ -7,6 +7,7 @@ import {
   deleteRequest,
   donate,
   getAllRequests,
+  getDonations,
   getMyRequests,
   getPending,
   getRequest,
@@ -37,11 +38,17 @@ donationRequestRoutes.get(
   getAllRequests,
 );
 donationRequestRoutes.get("/my", verifyToken, validate({ query: donationRequestListQuerySchema }), getMyRequests);
+donationRequestRoutes.get(
+  "/my-donations",
+  verifyToken,
+  validate({ query: donationRequestListQuerySchema }),
+  getDonations,
+);
 
 // Public: no login needed
 donationRequestRoutes.get("/pending", validate({ query: paginationQuerySchema }), getPending);
 
-// Keep /:id routes last, so "/my" and "/pending" are not read as ids
+// Keep /:id routes last, so "/my", "/my-donations" and "/pending" are not read as ids
 donationRequestRoutes
   .route("/:id")
   .all(verifyToken, validate({ params: idParamsSchema }))

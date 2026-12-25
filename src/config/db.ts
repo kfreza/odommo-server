@@ -20,6 +20,7 @@ const ensureIndexes = async (db: Db) => {
     db.collection(COLLECTIONS.donationRequests).createIndexes([
       { key: { requesterEmail: 1, createdAt: -1 } },
       { key: { status: 1, createdAt: -1 } },
+      { key: { "donor.id": 1, createdAt: -1 } },
     ]),
     db.collection(COLLECTIONS.users).createIndexes([{ key: { bloodGroup: 1, district: 1, upazila: 1 } }]),
     db.collection(COLLECTIONS.fundings).createIndexes([{ key: { transactionId: 1 }, unique: true }]),

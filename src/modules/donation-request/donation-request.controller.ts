@@ -9,6 +9,7 @@ import {
   getAllDonationRequests,
   getDonationRequest,
   getMyDonationRequests,
+  getMyDonations,
   getPendingRequests,
   updateDonationRequest,
   updateDonationStatus,
@@ -33,6 +34,13 @@ export const getMyRequests: RequestHandler = async (req, res) => {
   const query = getValidatedQuery<DonationRequestListQuery>(req);
   const { data, meta } = await getMyDonationRequests(getAuthUser(req).email, query);
   sendResponse(res, { message: "Your donation requests loaded", data, meta });
+};
+
+// GET /api/donation-requests/my-donations
+export const getDonations: RequestHandler = async (req, res) => {
+  const query = getValidatedQuery<DonationRequestListQuery>(req);
+  const { data, meta } = await getMyDonations(getAuthUser(req).id, query);
+  sendResponse(res, { message: "Your donations loaded", data, meta });
 };
 
 // GET /api/donation-requests

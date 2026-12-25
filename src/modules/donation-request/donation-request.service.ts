@@ -56,6 +56,10 @@ const findPage = async (filter: Filter<DonationRequest>, query: DonationRequestL
 export const getMyDonationRequests = (requesterEmail: string, query: DonationRequestListQuery) =>
   findPage({ requesterEmail, ...(query.status && { status: query.status }) }, query);
 
+// Requests this user offered to donate to. Never pending: a request gets its donor when it becomes inprogress.
+export const getMyDonations = (donorId: string, query: DonationRequestListQuery) =>
+  findPage({ "donor.id": donorId, ...(query.status && { status: query.status }) }, query);
+
 // Every user's requests, for admins and volunteers
 export const getAllDonationRequests = (query: DonationRequestListQuery) =>
   findPage(query.status ? { status: query.status } : {}, query);

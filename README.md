@@ -82,6 +82,7 @@ Admins cannot change their own role or status, so the site never loses its last 
 | GET | `/donation-requests/pending` | Public | Open requests, most urgent first, without contact details |
 | POST | `/donation-requests` | Login, not blocked | Create a request |
 | GET | `/donation-requests/my` | Login | Own requests, filter by `status` |
+| GET | `/donation-requests/my-donations` | Login | Requests the user offered to donate to, filter by `status` |
 | GET | `/donation-requests` | Admin, volunteer | All requests, filter by `status` |
 | GET | `/donation-requests/:id` | Login | Full details |
 | PATCH | `/donation-requests/:id` | Owner, admin | Edit, until it is done or canceled |
