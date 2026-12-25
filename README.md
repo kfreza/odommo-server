@@ -7,6 +7,18 @@ REST API for **Odommo** ("unstoppable" in Bengali), a platform that connects blo
 - **Live site:** https://odommo-blood.vercel.app
 - **Client repository:** https://github.com/kfreza/odommo
 
+## Test accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@odommo.test` | `Admin@123` |
+| Volunteer | `volunteer@odommo.test` | `Volunteer@123` |
+| Donor | `donor@odommo.test` | `Donor@123` |
+
+To try a payment, use Stripe's test card `4242 4242 4242 4242` with any future expiry date and any CVC.
+
+The accounts are created by `npm run seed:users` in the client repository.
+
 ## Key features
 
 - **JWT-protected API with three roles:** donor, volunteer and admin. The role and status are read from the database on every request, so a role change or a block works at once.
